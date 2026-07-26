@@ -82,22 +82,9 @@ Then open **Manage Jenkins → Tools**:
 - Select a Maven 3.9 release or use an existing Maven installation.
 - Ensure the Jenkins agent has Java 17.
 
-Open **Manage Jenkins → System → Global Trusted Pipeline Libraries** and add:
-
-- **Name:** `java-maven-shared-library`
-- **Default version:** `main`
-- **Load implicitly:** unchecked
-- **Allow default version to be overridden:** checked
-- **Retrieval method:** Modern SCM
-- **Source Code Management:** Git
-- **Project repository:** the clone URL for this repository
-- **Credentials:** none
-
-The library name must match this line in `Jenkinsfile`:
-
-```groovy
-@Library('java-maven-shared-library@main') _
-```
+No Global Trusted Pipeline Library configuration is required. `Jenkinsfile`
+loads the library directly from this public repository with Jenkins' Modern SCM
+retriever. This keeps the project portable between Jenkins controllers.
 
 ## 4. Create the Jenkins job
 

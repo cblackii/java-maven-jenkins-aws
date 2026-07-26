@@ -1,4 +1,10 @@
-@Library('java-maven-shared-library@main') _
+library(
+    identifier: 'java-maven-shared-library@main',
+    retriever: modernSCM([
+        $class: 'GitSCMSource',
+        remote: 'https://github.com/cblackii/java-maven-jenkins-aws.git'
+    ])
+)
 
 ciPipeline(
     appName: 'java-maven-app',
