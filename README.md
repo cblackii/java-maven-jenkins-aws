@@ -80,7 +80,7 @@ Install these Jenkins plugins:
 Then open **Manage Jenkins → Tools**:
 
 - Add Maven.
-- Set its name to exactly `Maven`.
+- Set its name to exactly `maven-3.9`.
 - Select a Maven 3.9 release or use an existing Maven installation.
 - Ensure the Jenkins agent has Java 17.
 

@@ -20,7 +20,7 @@ def call(Map config = [:]) {
         }
 
         tools {
-            maven 'Maven'
+            maven 'maven-3.9'
         }
 
         environment {
