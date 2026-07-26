@@ -1,11 +1,6 @@
-def call(Closure configuration = {}) {
-    def config = [
-        appName: 'java-maven-app'
-    ]
-
-    configuration.resolveStrategy = Closure.DELEGATE_FIRST
-    configuration.delegate = config
-    configuration()
+def call(Map config = [:]) {
+    def appName = config.appName ?: 'java-maven-app'
+    def appDirectory = config.appDirectory ?: 'app'
 
     pipeline {
         agent any
@@ -29,7 +24,8 @@ def call(Closure configuration = {}) {
         }
 
         environment {
-            APP_NAME = "${config.appName}"
+            APP_NAME = "${appName}"
+            APP_DIRECTORY = "${appDirectory}"
             IMAGE_TAG = "${env.BUILD_NUMBER}"
         }
 
@@ -52,7 +48,9 @@ def call(Closure configuration = {}) {
 
             stage('Build and Test') {
                 steps {
-                    sh 'mvn --batch-mode clean verify'
+                    dir(appDirectory) {
+                        sh 'mvn --batch-mode clean verify'
+                    }
                 }
             }
 
@@ -68,7 +66,7 @@ def call(Closure configuration = {}) {
                         docker build \
                           --tag "${APP_NAME}:${IMAGE_TAG}" \
                           --tag "${APP_NAME}:latest" \
-                          .
+                          "${APP_DIRECTORY}"
                     '''
                 }
             }
@@ -76,11 +74,11 @@ def call(Closure configuration = {}) {
 
         post {
             always {
-                junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
-                archiveArtifacts allowEmptyArchive: true, artifacts: 'target/*.jar', fingerprint: true
+                junit allowEmptyResults: true, testResults: "${appDirectory}/target/surefire-reports/*.xml"
+                archiveArtifacts allowEmptyArchive: true, artifacts: "${appDirectory}/target/*.jar", fingerprint: true
             }
             success {
-                echo "Build completed: ${config.appName}:${env.BUILD_NUMBER}"
+                echo "Build completed: ${appName}:${env.BUILD_NUMBER}"
             }
             failure {
                 echo "Build failed. Start with the first failed stage above."

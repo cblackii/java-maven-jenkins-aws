@@ -1,6 +1,5 @@
 .git
 .idea
 .vscode
-README.md
 target/*
 !target/java-maven-app-1.0.0.jar

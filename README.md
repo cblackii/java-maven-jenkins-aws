@@ -1,13 +1,15 @@
 # Java Maven App with a Jenkins Shared Library
 
-This repository is both:
+This repository is a small monorepo containing:
 
-1. a small Java 17/Maven application; and
+1. a Java 17/Maven application under `app/`; and
 2. a Jenkins Shared Library containing a reusable Declarative Pipeline.
 
 There is no `script.groovy`, no `load` step, and no separate shared-library
 branch. Jenkins loads `vars/ciPipeline.groovy` from the same `main` branch that
-contains the application.
+contains the application. Keeping the application under `app/` is important:
+Jenkins reserves a Shared Library's root-level `src/` directory for library
+classes.
 
 ## Repository layout
 
@@ -16,9 +18,10 @@ contains the application.
 ├── Jenkinsfile
 ├── vars/
 │   └── ciPipeline.groovy
-├── src/
-├── pom.xml
-├── Dockerfile
+├── app/
+│   ├── src/
+│   ├── pom.xml
+│   └── Dockerfile
 └── README.md
 ```
 
@@ -27,6 +30,7 @@ contains the application.
 Requirements: Java 17 and Maven 3.9 or newer.
 
 ```bash
+cd app
 mvn clean verify
 java -jar target/java-maven-app-1.0.0.jar
 ```
@@ -43,18 +47,23 @@ Expected response:
 {"status":"UP"}
 ```
 
-## 2. Push this repository to GitHub
+## 2. Create the GitHub repository
 
-Create an empty GitHub repository, then run:
+Create one empty repository with these settings:
+
+- **Owner:** `cblackii`
+- **Repository name:** `java-maven-jenkins-aws`
+- **Visibility:** Public is simplest for this lab; Private also works with Jenkins credentials.
+- **Initialize this repository:** leave README, `.gitignore`, and license unchecked.
+
+This working directory is already a Git repository. After authenticating GitHub
+CLI, create and push the remote with:
 
 ```bash
-git init
-git add .
-git commit -m "Initial Java Maven Jenkins pipeline"
-git branch -M main
-git remote add origin https://github.com/YOUR-USER/YOUR-REPOSITORY.git
-git push -u origin main
+gh repo create java-maven-jenkins-aws --source=. --public --remote=origin --push
 ```
+
+If you choose Private, replace `--public` with `--private`.
 
 Use the normal clone URL ending in `.git`. Never use a GitHub `/tree/...` URL.
 
@@ -121,6 +130,7 @@ that lacks Docker. To enable it:
 Local Docker test:
 
 ```bash
+cd app
 mvn clean verify
 docker build -t java-maven-app:local .
 docker run --rm -p 8080:8080 java-maven-app:local
