@@ -53,17 +53,15 @@ Create one empty repository with these settings:
 
 - **Owner:** `cblackii`
 - **Repository name:** `java-maven-jenkins-aws`
-- **Visibility:** Public is simplest for this lab; Private also works with Jenkins credentials.
+- **Visibility:** Private
 - **Initialize this repository:** leave README, `.gitignore`, and license unchecked.
 
 This working directory is already a Git repository. After authenticating GitHub
 CLI, create and push the remote with:
 
 ```bash
-gh repo create java-maven-jenkins-aws --source=. --public --remote=origin --push
+gh repo create java-maven-jenkins-aws --source=. --private --remote=origin --push
 ```
-
-If you choose Private, replace `--public` with `--private`.
 
 Use the normal clone URL ending in `.git`. Never use a GitHub `/tree/...` URL.
 
@@ -93,7 +91,7 @@ Open **Manage Jenkins → System → Global Trusted Pipeline Libraries** and add
 - **Retrieval method:** Modern SCM
 - **Source Code Management:** Git
 - **Project repository:** the clone URL for this repository
-- **Credentials:** select GitHub credentials only if the repository is private
+- **Credentials:** select the Jenkins credential named `github-credentials`
 
 The library name must match this line in `Jenkinsfile`:
 
@@ -108,7 +106,7 @@ Create a **Pipeline** job:
 - **Definition:** Pipeline script from SCM
 - **SCM:** Git
 - **Repository URL:** the same repository clone URL
-- **Credentials:** required only for a private repository
+- **Credentials:** `github-credentials`
 - **Branch specifier:** `*/main`
 - **Script path:** `Jenkinsfile`
 
