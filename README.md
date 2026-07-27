@@ -112,6 +112,11 @@ that lacks Docker. To enable it:
 3. Run **Build with Parameters**.
 4. Check `BUILD_DOCKER_IMAGE`.
 
+When Docker is enabled, Jenkins builds the image and then starts a temporary
+container. A pinned curl container calls `/health` from the application's
+network namespace. Jenkins requires the exact `{"status":"UP"}` response and
+always removes the temporary application container afterward.
+
 Local Docker test:
 
 ```bash

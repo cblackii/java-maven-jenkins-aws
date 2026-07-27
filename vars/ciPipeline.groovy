@@ -66,7 +66,57 @@ def call(Map config = [:]) {
                         docker build \
                           --tag "${APP_NAME}:${IMAGE_TAG}" \
                           --tag "${APP_NAME}:latest" \
-                          "${APP_DIRECTORY}"
+                        "${APP_DIRECTORY}"
+                    '''
+                }
+            }
+
+            stage('Smoke Test Docker Image') {
+                when {
+                    expression {
+                        params.BUILD_DOCKER_IMAGE
+                    }
+                }
+                steps {
+                    sh '''
+                        set -eu
+
+                        test_container="${APP_NAME}-smoke-${BUILD_NUMBER}"
+
+                        cleanup() {
+                          docker rm --force "${test_container}" >/dev/null 2>&1 || true
+                        }
+                        trap cleanup EXIT
+
+                        cleanup
+                        docker run \
+                          --detach \
+                          --name "${test_container}" \
+                          "${APP_NAME}:${IMAGE_TAG}"
+
+                        attempt=1
+                        while [ "${attempt}" -le 15 ]; do
+                          if response="$(
+                            docker run \
+                              --rm \
+                              --network "container:${test_container}" \
+                              curlimages/curl:8.12.1 \
+                              --fail \
+                              --silent \
+                              http://127.0.0.1:8080/health 2>/dev/null
+                          )"; then
+                            printf '%s\\n' "${response}"
+                            test "${response}" = '{"status":"UP"}'
+                            exit 0
+                          fi
+
+                          attempt=$((attempt + 1))
+                          sleep 2
+                        done
+
+                        echo "Container health check failed." >&2
+                        docker logs "${test_container}" >&2
+                        exit 1
                     '''
                 }
             }
