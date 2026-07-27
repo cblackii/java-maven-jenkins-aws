@@ -83,8 +83,9 @@ Then open **Manage Jenkins → Tools**:
 - Ensure the Jenkins agent has Java 17.
 
 No Global Trusted Pipeline Library configuration is required. `Jenkinsfile`
-loads the library directly from this public repository with Jenkins' Modern SCM
-retriever. This keeps the project portable between Jenkins controllers.
+loads the library directly with Jenkins' Modern SCM retriever and the Jenkins
+credential ID `github-credentials`. This keeps the project portable between
+Jenkins controllers that provide a credential with that ID.
 
 ## 4. Create the Jenkins job
 
@@ -93,7 +94,7 @@ Create a **Pipeline** job:
 - **Definition:** Pipeline script from SCM
 - **SCM:** Git
 - **Repository URL:** the same repository clone URL
-- **Credentials:** none
+- **Credentials:** `github-credentials`
 - **Branch specifier:** `*/main`
 - **Script path:** `Jenkinsfile`
 
